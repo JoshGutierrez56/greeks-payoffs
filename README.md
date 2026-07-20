@@ -42,6 +42,14 @@ print(game.greeks(state))
 
 The underlying is the sum of all hidden and community cards. The package enumerates the exact probability distribution by repeated convolution. “Theta” measures the value change when one unknown card is replaced by its expected value; “vega” measures sensitivity to widening the card support. They are educational analogs, not calendar-time or implied-volatility Greeks.
 
+## Real-data upgrade assessment
+
+**Status: not a drop-in real-data conversion. Keep this repository educational; build market-option validation as a separate module or project.**
+
+Real options data could support a new comparison of model values with executable quotes, but that work would require contract identifiers, strikes and expiries, bid/ask or NBBO fields, rates, dividends, borrow assumptions, corporate actions, American-exercise handling, and a timestamped volatility surface. The card-sum state and its teaching Greeks do not map directly to those inputs.
+
+WRDS equity data and licensed news are not material to the current game. Options access makes a related market-pricing study possible, but feeding option rows into this engine would not turn the committed card results into a historical backtest.
+
 ## Limitations
 
 - Cards are independent and uniformly distributed.
