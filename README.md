@@ -44,11 +44,20 @@ The underlying is the sum of all hidden and community cards. The package enumera
 
 ## Real-data upgrade assessment
 
-**Status: not a drop-in real-data conversion. Keep this repository educational; build market-option validation as a separate module or project.**
+**Status: the card game remains educational; a separate ORATS market-validation module is now available.**
 
-Real options data could support a new comparison of model values with executable quotes, but that work would require contract identifiers, strikes and expiries, bid/ask or NBBO fields, rates, dividends, borrow assumptions, corporate actions, American-exercise handling, and a timestamped volatility surface. The card-sum state and its teaching Greeks do not map directly to those inputs.
+`greeks_payoffs/orats_market.py` uses the existing `ORATS_API_TOKEN` convention to fetch a bounded historical strike chain and select a transparent nearest-ATM snapshot with bid/ask, IV, and provider Greeks. It is intentionally separate from the card-sum engine.
 
 WRDS equity data and licensed news are not material to the current game. Options access makes a related market-pricing study possible, but feeding option rows into this engine would not turn the committed card results into a historical backtest.
+
+```bash
+pip install -r requirements-live.txt
+python scripts/check_orats_access.py
+python scripts/check_orats_access.py --live --ticker SPY --trade-date 2024-01-31
+python scripts/run_orats_snapshot.py --ticker SPY --trade-date 2024-01-31
+```
+
+The live snapshot is written under ignored `data/private/`; no provider rows or token values belong in Git.
 
 ## Limitations
 

@@ -2,3 +2,5 @@ __pycache__/
 .pytest_cache/
 build/
 *.egg-info/
+data/private/
+.env
