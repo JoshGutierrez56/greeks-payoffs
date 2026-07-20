@@ -1,71 +1,66 @@
-# greeks-payoffs
-> Options Club Session 3 — Options Payoff Game | October 14, 2026
+# Greeks and Option Payoffs
 
-## The Game
-Players quote bid-ask spreads on **max(card_sum − K, 0)** — a call option on the
-sum of all cards. A standard deck runs 2-14 per card; with 6 cards total (2 hidden
-per player, 4 community), the sum ranges roughly from 12 to 84.
+An educational discrete-option pricer built around a card-sum game. It computes exact expected payoffs, finite-difference Greeks, a Black-Scholes-style continuous approximation, and deterministic game settlement.
 
-Each round, one community card is revealed (time-to-reveal = time-to-expiration).
-Players must:
-- Estimate the distribution of the final sum given revealed cards
-- Quote a fair value for the option payoff
-- Manage their delta exposure as the true sum resolves
-- Avoid adverse selection from players with more hidden cards
+The invalid source indentation and broken convolution have been repaired. The package now installs, has tests and CI, and ships explicit results.
 
-The player with the best-calibrated quotes — closest to realized payoff, fewest
-blown-up positions — wins.
+## Verified result
 
-## Connection to Real Markets
-This game builds intuition for:
-- **Delta**: how much does your quote change when one more card is revealed?
-- **Gamma**: why does ATM uncertainty explode near expiration?
-- **Theta**: why do OTM options decay as cards are revealed?
-- **Vega**: how does spread of possible sums affect your quote?
-- **Skew**: should you quote puts and calls symmetrically?
+For 12 independent uniform cards valued 2 through 14 and an at-the-money strike of 96:
 
-This is exactly what Citadel Securities, Jane Street, SIG, and Optiver test in
-options market-making interview rounds.
+- exact discrete call value: 5.1905
+- delta: 0.5000
+- gamma: 0.0304
+- resolution sensitivity (“theta”): -0.2192
+- support-widening sensitivity (“vega”): 0.8036
+- Black-Scholes analog value: 5.1670
+- analog pricing error: -0.45%
 
-## Installation
+Across the committed reveal-at-expected-value path, the maximum absolute analog error is 1.2970. These are exact/simulated card-game results, **not market option results**. See [`results/README.md`](results/README.md).
+
+## Run it
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
 pip install -e .
+pytest -q
+python scripts/run_demo.py
+```
 
-## Quick Start
 ```python
-from greeks_payoffs import OptionGame, BlackScholesAnalog
-game = OptionGame(n_players=4, strike=48, n_community=4)
+from greeks_payoffs import GameConfig, OptionGame
+
+game = OptionGame(GameConfig(seed=42))
 state = game.reset()
-print(f"Fair value: {game.fair_value(state):.2f}")
-print(f"Delta: {game.delta(state):.3f}")
+print(game.greeks(state))
 ```
 
-## The Greeks in the Card Game
-| Greek | Definition | Card Game Analog |
-|-------|-----------|-----------------|
-| Delta | dV/dS | Change in fair value per unit increase in expected sum |
-| Gamma | d²V/dS² | Rate of delta change as cards are revealed |
-| Theta | dV/dt | Value decay as time-to-reveal decreases |
-| Vega | dV/dσ | Sensitivity to uncertainty about hidden cards |
+## Interpretation
 
-## The Three Sessions
-| Session | Date | Game | Repo |
-|---------|------|------|------|
-| 1 — Vanilla Market Making | Sept 16 | Quote sum of cards | mm-simulator |
-| 2 — Variance Trading | Sept 30 | Quote variance of cards | variance-dispersion |
-| 3 — Options Payoff | Oct 14 | Quote max(sum − K, 0) | greeks-payoffs (this repo) |
+The underlying is the sum of all hidden and community cards. The package enumerates the exact probability distribution by repeated convolution. “Theta” measures the value change when one unknown card is replaced by its expected value; “vega” measures sensitivity to widening the card support. They are educational analogs, not calendar-time or implied-volatility Greeks.
 
-## Repository Structure
+## Real-data upgrade assessment
+
+**Status: the card game remains educational; a separate ORATS market-validation module is now available.**
+
+`greeks_payoffs/orats_market.py` uses the existing `ORATS_API_TOKEN` convention to fetch a bounded historical strike chain and select a transparent nearest-ATM snapshot with bid/ask, IV, and provider Greeks. It is intentionally separate from the card-sum engine.
+
+WRDS equity data and licensed news are not material to the current game. Options access makes a related market-pricing study possible, but feeding option rows into this engine would not turn the committed card results into a historical backtest.
+
+```bash
+pip install -r requirements-live.txt
+python scripts/check_orats_access.py
+python scripts/check_orats_access.py --live --ticker SPY --trade-date 2024-01-31
+python scripts/run_orats_snapshot.py --ticker SPY --trade-date 2024-01-31
 ```
-greeks-payoffs/
-├── greeks_payoffs/
-│   ├── payoff.py     # Payoff functions and strike logic
-│   ├── greeks.py     # Delta, gamma, theta, vega calculators
-│   ├── bs_analog.py  # Black-Scholes analog for card game
-│   ├── game.py       # Game engine: deal, reveal, quote, settle
-│   └── __init__.py
-├── notebooks/
-│   └── 01_options_intro.ipynb
-├── README.md
-├── requirements.txt
-└── setup.py
-```
+
+The live snapshot is written under ignored `data/private/`; no provider rows or token values belong in Git.
+
+## Limitations
+
+- Cards are independent and uniformly distributed.
+- The Black-Scholes analog is a teaching comparison, not a calibrated model.
+- Private player cards remain uncertain to the public pricer even after community cards are revealed.

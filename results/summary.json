@@ -1,0 +1,35 @@
+{
+  "data_boundary": "deterministic discrete card distribution; not market data",
+  "strike": 96.0,
+  "initial": {
+    "revealed_cards": 0,
+    "fair_value": 5.1905,
+    "delta": 0.5,
+    "gamma": 0.0304,
+    "theta": -0.2192,
+    "vega": 0.8036,
+    "n_hidden": 12,
+    "revealed_sum": 0.0,
+    "strike": 96.0,
+    "bs_analog": 5.167,
+    "exact_discrete": 5.1905,
+    "difference": -0.0236,
+    "pct_error": -0.45
+  },
+  "resolved_at_expected_sum": {
+    "revealed_cards": 12,
+    "fair_value": 0.0,
+    "delta": 0.5,
+    "gamma": 1.0,
+    "theta": 0.0,
+    "vega": 0.0,
+    "n_hidden": 0,
+    "revealed_sum": 96.0,
+    "strike": 96.0,
+    "bs_analog": 0.0,
+    "exact_discrete": 0.0,
+    "difference": 0.0,
+    "pct_error": 0.0
+  },
+  "max_abs_bs_error": 1.297
+}
